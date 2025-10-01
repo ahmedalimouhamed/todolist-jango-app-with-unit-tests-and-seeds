@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}TodoList - Gestionnaire de tâche{% endblock %}</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .priority-faible {border-left: 4px solid #0d6efd; }
+        .priority-moyenne {border-left: 4px solid #ffc107; }
+        .priority-haute {border-left: 4px solid #fd7e14; }
+        .priority-urgente {border-left: 4px solid #dc3545; }
+        .task-card {transition: transform 0.2s;}
+        .task-card:hover {transform: translateY(-2px)}
+        .completed {opacity: 0.7; text-decoration: line-through}
+        .category-badge {font-size : 0.8em;}
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a href="{% url 'tableau_de_bord' %}" class="navbar-brand">
+                TodoList
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                {% if user.is_authenticated %}
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a href="{% url 'tableau_de_bord' %}" class="nav-link">Tableau de Bord</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="{% url 'liste_taches' %}" class="nav-link">Mes Tâches</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="{% url 'creer_tache' %}" class="nav-link">Nouvelle Tâche</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="{% url 'gerer_categories' %}" class="nav-link">Catégories</a>
+                    </li>
+                </ul>
+
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <span class="navbar-text d-block me-3">Bonjour, {{ user.username }}</span>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="{% url 'deconnexion' %}" class="nav-link">Déconnexion</a>
+                    </li>
+                </ul>
+                {% else %}
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-itelm">
+                            <a href="{% url 'connexion' %}" class="nav-link">Connexion</a>
+                        </li>
+                        <li class="nav-itelm">
+                            <a href="{% url 'inscription' %}" class="nav-link">Inscription</a>
+                        </li>
+                    </ul>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% block content %}
+        {% endblock %}
+    </div>
+
+    <footer class="bg-light text-center py-4 mt-4">
+        <div class="container">
+            <p class="text-muted mb-0">TodoList &copy; 2024 - Gestionnaire de tache simple et efficace</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS (avec Popper inclus) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    {% block scripts %}
+    {% endblock %}
+</body>
+</html>

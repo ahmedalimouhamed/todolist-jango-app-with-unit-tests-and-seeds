@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block title %}Tableau de Bord - TodoList{% endblock %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-12">
+            <h1 class="mb-4">Tableau de Bord</h1>
+        </div>
+
+        <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary">
+                <h5 class="card-title">Total</h5>
+                <h2 class="card-text">{{ taches_total }}</h2>
+            </div>
+        </div>
+    </div>
+
+        <div class="col-md-3">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <h5 class="card-title">Terminées</h5>
+                    <h2 class="card-text">{{ taches_terminees }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <h5 class="card-title">Importantes</h5>
+                    <h2 class="card-text">{{ taches_importntes }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-white bg-danger">
+                <div class="card-body">
+                    <h5 class="card-title">En retard</h5>
+                    <h2 class="card-text">{{ tache_en_retard }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Tâches récentes</h5>
+                    <a href="{% url 'liste_taches' %}" class="btn btn-sm btn-outline-primary">voir tout</a>
+                </div>
+
+                <div class="card-body">
+                    {% if taches_recentes %}
+                        {% for tache in taches_recentes %}
+                            <div class="card task-card mb-2 priority-{{ tache.priorite }}">
+                                <div class="card-body py-2">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <h6 class="mb-0 {% if tache.statut == 'termine' %}completed{% endif %}">
+                                            {{ tache.titre }}
+                                        </h6>
+                                        <small class="text-muted">
+                                            {{ tache.get_statut_display }} * {{ tache.get_priorite_display }}
+                                        </small>
+                                    </div>
+
+                                    <a href="{% url 'detail_tache' tache.pk %}" class="btn btn-sm btn-outline-primary">
+                                        Voir
+                                    </a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted">Aucune tâche récente</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Echéances Proches</h5>
+                    <a href="{% url 'liste_taches' %}?tri=date_echeance" class="btn btn-sm btn-outline-primary">Voir tout</a>
+                </div>
+
+                <div class="card-body">
+                    {% if taches_a_venir %}
+                        {% for tache in taches_a_venir %}
+                            <div class="card task-card mb-2 priority-{{ tache.priorite }}">
+                                <div class="card-body py-2">
+                                    <div class="d-flex justify-centent-between align-items-center">
+                                        <div>
+                                            <h6 class="mb-0">{{ tache.titre }}</h6>
+                                            <small class="text-muted">
+                                                Echeance : {{ tache.date_echeance|date:"d/m*Y H:i" }}
+                                                {% if tache.jours_restants %}
+                                                    ({{ tache.jours_restants }} jour{{ tache.jours_restant|pluralize }})
+                                                {% endif %}
+                                            </small>
+                                        </div>
+                                        <a href="{% url 'detail_tache' tache.pk %}" class="btn btn-sm btn-outline-primary">Voir</a>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted">Aucune échéance proche</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-12 text-center">
+            <a href="{% url 'creer_tache' %}" class="btn btn-primary btn-lg">
+                +Nouvelle Tâche
+            </a>
+        </div>
+    </div>
+{% endblock %}

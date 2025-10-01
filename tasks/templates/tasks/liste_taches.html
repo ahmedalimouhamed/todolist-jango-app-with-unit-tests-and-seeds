@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+{% block title %}Mes Tâches - TodoList{% endblock %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>Mes Tâches</h1>
+                <a href="{% url 'creer_tache' %}" class="btn btn-primary">
+                    + Nouvelle Tâche
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-2">
+                    <label for="statut" class="form-label">Statut</label>
+                    {{ form_filtre.statut }}
+                </div>
+
+                <div class="col-md-2">
+                    <label for="priorite" class="form-label">Priorité</label>
+                    {{ form_filtre.priorite }}
+                </div>
+
+                <div class="col-md-2">
+                    <label for="categorie" class="form-label">Catégorie</label>
+                    {{ form_filtre.categorie }}
+                </div>
+
+                <div class="col-md-2">
+                    <div class="form-check mt-4">
+                        {{ form_filtre.important }}
+                        <label for="{{ form_filtre.important.id_for_label }}" class="form-check-label">Important</label>
+                    </div>
+                </div>
+
+                <div class="col-md-2">
+                    <div class="form-check mt-4">
+                        {{ form_filtre.en_retard }}
+                        <label for="{{ form_filtre.en_retard.id_for_label }}" class="form-check-label">En retard</label>
+                    </div>
+                </div>
+
+                <div class="col-md-2 d-flex align-items-end">
+                    <button class="btn btn-outline-primary me-2">Filtre</button>
+                    <a href="{% url 'liste_taches' %}" class="btn btn-outline-secondary">Reset</a>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <small class="text-muted">{{ tache.count }} tâche{{ taches.count|pluralize }} trouvée{{ taches.count|pluralize }}</small>
+        </div>
+        <div>
+            <small class="text-muted me-2">Tier par:</small>
+            <div class="btn-group btn-group-sm">
+                <a href="
+                        ?tri=-date_creation
+                        {% if request.GET.statut %}&statut={{ request.GET.statut }}{% endif %}
+                        {% if request.GET.priorite %}&priorite={{ request.GET.priorite }}{% endif %}
+                    "
+                   class="btn btn-outline-secondary {% if tri_actuel == '-date_creation' %}active{% endif %}"
+                >
+                    Récent
+                </a>
+                <a href="
+                        ?tri=date_echeance
+                        {% if request.GET.statut %}&statut={{ request.GET.statut }}{% endif %}
+                        {% if request.GET.priorite %}&priorite={{ request.GET.priorite }}{% endif %}
+                    "
+                   class="btn btn-outline-secondary {% if tri_actuel == 'date_echeance' %}active{% endif %}"
+                >
+                    Echeance
+                </a>
+                <a href="
+                        ?tri=-priorite
+                        {% if request.GET.statut %}&statut={{ request.GET.statut }}{% endif %}
+                        {% if request.GET.priorite %}&priorite={{ request.GET.priorite }}{% endif %}
+                    "
+                   class="btn btn-outline-secondary {% if tri_actuel == 'priorite' %}active{% endif %}"
+                >
+                    Priorité
+                </a>
+            </div>
+        </div>
+    </div>
+
+    {% if taches %}
+        {% for tache in taches %}
+            <div class="card task-card mb-3 priority-{{ tache.priorite }} {% if tache.statut == 'terminee' %}completed{% endif %}">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <div class="d-flex align-items-center">
+                                {% if tache.est_important %}
+                                    <span class="text-warning me-2">*</span>
+                                {% endif %}
+                                <div>
+                                    <h5 class="card-title mb-1 {% if tache.statut == 'termine' %}completed{% endif %}">{{ tache.titre }}</h5>
+                                    {% if tache.description %}
+                                        <p class="card-text text-muted mb-1 small">{{ tache.description|truncatewords:20 }}</p>
+                                    {% endif %}
+                                    <div class="d-flex flex-wrap gap-2 mt-2">
+                                        <span class="badge bg-secondary">{{ tache.get_statut_displayed }}</span>
+                                        <span class="badge bg-primary">{{ tache.get_priorite_displayed }}</span>
+                                        {% if tache.categorie %}
+                                            <span class="badge" style="background-color: {{ tache.categorie.couleur }}">
+                                                {{ tache.categorie.nom }}
+                                            </span>
+                                        {% endif %}
+                                        {% if tache.est_en_retard %}
+                                            <span class="badge bg-warning text-dark">
+                                                {{ tache.jours_restants }} jour{{ tache.jours_restants|pluralize }}
+                                            </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="d-flex justify-content-end gap-2">
+                                <div class="flex-grow-1 me-3">
+                                    <div class="progress" style="height:8px;">
+                                        <div class="progress-bar {% if tache.progression == 100 %}bg-success{% else %}bg-primary{% endif %}" role="progressbar" style="width:{{ tache.progression }}%"></div>
+                                    </div>
+                                </div>
+
+                                <small class="text-muted">{{ tache.progression }}%</small>
+                            </div>
+
+                            <a href="{% url 'detail_tache' tache.pk %}" class="btn btn-outline-primary">
+                                details
+                            </a>
+                            <form method="post" action="{% url 'update_statut_tache' tache.pk %}" class="d-inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="statut" value="{% if tache.statut == 'termine' %}a_faire{% else %}termine{% endif %}">
+                                <button type="submit" class="btn btn-sm {% if tache.statut == 'termine' %}btn-warning{% else %}btn-success{% endif %}">
+                                    {% if tache.statut == 'termine' %}⬅️{% else %}✅{% endif %}
+                                </button>
+                            </form>
+                        </div>
+
+                        <div class="text-end mt-2">
+                            <small class="text-muted">
+                                créé le {{ tache.date_creation|date:"d/m/Y" }}
+                                {% if tache.date_echeance %}
+                                    * Echeance : {{ tache.date_echeance | date:"d/m/Y H:i" }}
+                                {% endif %}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="text-center py-5">
+            <h4 class="text-muted">Aucune tâche trouvée</h4>
+            <p class="text-muted">Commecez par créer votre premier tâche!</p>
+            <a href="{% url 'creer_tache' %}" class="btn btn-primary">Créer une tâche</a>
+        </div>
+    {% endif %}
+{% endblock %}

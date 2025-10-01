@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}Accueil - TodoList{% endblock %}
+
+{% block content %}
+    <div class="row justify-content-center">
+        <div class="col-md-8 text-center">
+            <div class="jumbotron bg-light p-5 rounded">
+                <h1 class="display-4">Bienvenue sur TodoList</h1>
+                <p class="lead">L'application simple et efficace pour gérer vos tâches quotidiennes</p>
+                <hr class="my-4">
+                <p>Orgaisez votre travail, suivez votre progression et boostez votre productivité</p>
+                {% if not user.is_authenticated %}
+                    <div class="mt-4">
+                        <a href="{% url 'inscription' %}" role="button" class="btn btn-primary btn-lf me-3">
+                            créer un compte
+                        </a>
+                        <a class="btn btn-outline-primary btn-lg" href="{% url 'connexion' %}" role="button">
+                            Se connecter
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="mt-4">
+                        <a href="{% url 'tableau_de_bord' %}" class="btn btn-primary btn-lg me-3" role="button">
+                            Tableau de Bord
+                        </a>
+                        <a href="{% url 'creer_rache' %}" role="button" class="btn btn-outline-primary btn-lg">
+                            Nouvelle tâche
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="row mt-5">
+                <div class="col-md-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h5 class="card-title">Simple</h5>
+                            <p class="card-text">Interface intuitive et facile à utiliser.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <div class="card-title">Rapide</div>
+                            <p class="card-text">cCréez et gérer vos tâches en quelques clickes</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <div class="card-title">Productif</div>
+                            <p class="card-text">Suivez votre progression et restez organisé</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

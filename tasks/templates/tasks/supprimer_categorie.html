@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Supprimer la catégorie - TodoList{% endblock %}
+
+{% block content %}
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title mb-0 text-danger">Supprimer la catégorie</h4>
+                </div>
+
+                <div class="card-body">
+                    <p>Etes vous sûr de vouloir supprimer la catégorie : </p>
+                    <div class="alert alert-warning">
+                        <span class="badge me-2" style="background-color: {{ categorie.couleur }}; color: white">■</span>
+                        <span>{{ categorie.nom }}</span>
+                    </div>
+
+                    {% if categorie.tache_set.count > 0 %}
+                        <div class="alert alert-info">
+                            <p><strong>Attention :</strong> Cette catégorie contient {{ categorie.tache_set.count }} tâche{{ categorie.tache_set.count|pluralize }}.</p>
+                            <p>les tâches seront conservées mais n'auront plus de catégorie</p>
+                        </div>
+                    {% endif %}
+                    <p class="text-mued">Cette action est irréversible.</p>
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'gerer_categories' %}" class="btn btn-secondary">Annuler</a>
+                            <button type="submit" class="btn btn-danger">Confirmer la suppression</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

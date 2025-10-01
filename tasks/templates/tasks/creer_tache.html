@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}Nouvelle tâche - TodoList{% endblock %}
+
+{% block content %}
+    <div class="row-justify-content-center">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="card-title mb-0">Créer une nouvelle tâche</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="mb-3">
+                                <label for="{{ form.titre.id_for_label }}" class="form-label">Titre</label>
+                                {{ form.titre }}
+                                {% if form.titre.errors %}
+                                    <div class="text-danger">{{ form.titre.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="{{ form.priorite.id_for_label }}" class="form-label">Priorité</label>
+                                {{ form.priorite }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.desciption.id_for_labe }}" class="form-label">Description</label>
+                        {{ form.description }}
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.categorie.id_for_label }}" class="form-label">Categorie</label>
+                                {{ form.categorie }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.statut.id_for_label }}" class="form-label">Statut</label>
+                                {{ form.statut }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.date_echeance.id_for_label }}" class="form-label">Date d'écheance</label>
+                                {{ form.date_echeance }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.progression.id_for_label }}" class="form-label">Progression</label>
+                                {{ form.progression }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="form-check">
+                            {{ form.est_important }}
+                            <label for="{{ form.est_important.id_for_label }}" class="form-check-label">
+                                Marquer comme importante
+                            </label>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'liste_taches' %}" class="btn btn-secondary">Annuler</a>
+                        <button type="submit" class="btn btn-primary">Créer la tâche</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+{% endblock %}

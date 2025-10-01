@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block title %}gérer les catégories - TodoList{% endblock %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title mb-0">Nouvelle Catégorie</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="{{ form.nom.id_for_label }}" class="form-label">Nom</label>
+                            {{ form.nom }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.couleur.id_for_label }}" class="form-label">Couleur</label>
+                            {{ form.couleur }}
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">Créer la catégorie</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title mb-0">Mes Catégories</h4>
+                </div>
+                <div class="card-body">
+                    {% if categories %}
+                        <div class="row">
+                            {% for categorie in categories %}
+                                <div class="col-md-6 mb-3">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <span class="badge me-2" style="background-color: {{ categorie.color }}; color: white;">
+                                                    ■
+                                                </span>
+                                                <strong>{{ categorie.nom }}</strong>
+                                            </div>
+                                            <div>
+                                                <a href="{% url 'supprimer_categorie' categorie.pk %}" class="btn btn-sm btn-outline-danger">
+                                                    Supprimer
+                                                </a>
+                                            </div>
+                                        </div>
+                                        <small class="text-muted">
+                                            {{ categorie.tache_set.count }} tâche{{ categorie.tache_set.count|pluralize }}
+                                        </small>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted">Aucune catégrie créée pour le moment.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

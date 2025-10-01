@@ -1,0 +1,226 @@
+{% extends 'base.html' %}
+{% block title %}{{ title.titre }} - TodoList{% endblock %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">Détails de la tâche</h4>
+                    <div>
+                        <a href="{% url 'liste_taches' %}" class="btn btn-sm btn-outline-secondary">Retour</a>
+                        <a href="{% url 'supprimer_tache' tache.pk %}" class="btn btn-sm btn-outline-danger">Supprimer</a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div class="mb-3">
+                                    <label class="form-label">Titre</label>
+                                    {{ form.titre }}
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <div class="form-label">Priorité</div>
+                                    {{ form.priorite }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            {{ form.description }}
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label class="form-label">Catégorie</label>
+                                    {{ form.categorie }}
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label class="form-label">Statut</label>
+                                    {{ form.statut }}
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label class="form-label">Progression</label>
+                                    {{ form.progression }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Date d'échéance</label>
+                                    {{ form.date_echeance }}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3 pt-4">
+                                    <div class="form-check">
+                                        {{form.est_important}}
+                                        <label class="form-check-label">
+                                            Tâche importante
+                                        </label>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <small class="text-muted">
+                                    créé le {{ tache.date_creation|date:"d/m/Y à H:i" }}
+                                    {% if tache.date_accomplissement %}
+                                        *terminé le {{ tache.date_accomplissement|date:"d/m/Y à H:i" }}
+                                    {% endif %}
+                                </small>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Mettre à jour</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Sous-tâches</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" class="mb-3">
+                        {% csrf_token %}
+                        <div class="input-group">
+                            {{ form_sous_tache.titre }}
+                            <button type="submit" class="btn btn-primary">Ajouter</button>
+                        </div>
+                    </form>
+
+                    {% if tache.sous_tache.all %}
+                        <div class="list-group">
+                            {% for sous_tache in tache.sous_taches.all %}
+                                <div class="list-group-item d-flex jusify-content-between align-items-center">
+                                    <div class="form-check">
+                                        <input
+                                            type="checkbox"
+                                            class="form-check-input sous-tache-checkbox"
+                                            data-url = {% url 'toggle_sous_tache' sous_tache.pk %}
+                                            {% if sous_tache.complete %}checked{% endif %}
+                                        >
+                                        <label class="form-check-label {% if sous_tache.complete %}completed{% endif %}">
+                                            {{ sous_tache.titre }}
+                                        </label>
+                                    </div>
+                                    <small class="text-muted">
+                                        {% if sous_tache.complete %}Terminée{% else %}En cours{% endif %}
+                                    </small>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted">Aucun sous-tâche pour le moment</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Informations</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <strong>Statut actuel : </strong><br>
+                        <span class="badge bg-secondary">{{ tache.get_statut_display }}</span>
+                    </div>
+
+                    <div class="mb-3">
+                        <strong>Priorité : </strong><br>
+                        <span class="badge bg-primary">{{ tache.get_priorite_display }}</span>
+                    </div>
+
+                    {% if tache.categorie %}
+                        <div class="mb-3">
+                            <strong>Catégorie : </strong><br>
+                            <span class="badge" style="background-color: {{ tache.categorie.couleur }}">
+                                {{ tache.categorie.nom }}
+                            </span>
+                        </div>
+                    {% endif %}
+
+                    {% if tache.date_echeance %}
+                        <div class="mb-3">
+                            <strong>Echéance : </strong><br>
+                            {{ tache.date_echeance|date:"d/m/Y H:i" }}
+                            {% if tache.est_en_retard %}
+                                <br><span class="badge bg-danger">En retad</span>
+                            {% elif tache.jours_restants %}
+                                <br><small class="text-muted">({{ tache.jours_restants }} jour{{ tache.jours_restants|pluralize }})</small>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <strong>Progression : </strong>
+                        <div class="progress mt-1">
+                            <div
+                                class="progress-bar {% if tache.progression == 100 %}bg-success{% else %}bg-primary{% endif %}"
+                                role="progressbar"
+                                style="width: {{ tache.progression }}%"
+                            >
+                                {{ tache.progression }}%
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if tache.est_important %}
+                        <div class="alert alert-warning">
+                            <strong>* Tâche importante</strong>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script>
+        doculent.addEventListener('DOMContentLoaded', function(){
+            const checkboxes = document.querySelectorAll('.sous-tache-checkbox');
+
+            checkboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', function(){
+                    const url = this.getAttribute('data-url');
+
+                    fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': {{ csrf_token }},
+                            'Content-Type': 'application/json'
+                        }
+                    })
+                        .then(response => response.json())
+                        .then(data => {
+                            if(data.complete){
+                                this.parentElement.querySelector('label').classList.add('completed')
+                            }else{
+                                this.parentElement.querySelector('label').classList.remove('completed')
+                            }
+                        })
+                        .catch(error => console.error('Error : ', error));
+                });
+            });
+        });
+    </script>
+{% endblock %}
